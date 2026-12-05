@@ -107,6 +107,12 @@ td,th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;vertic
 th{color:var(--gold2);font-weight:700;font-size:13px}
 td:last-child{text-align:right;white-space:nowrap}
 .note{font-size:12.5px;color:var(--mute);margin-top:6px}
+/* featured inline reel */
+.feat{margin:4px 0 22px}
+.feat-frame{position:relative;width:min(100%,400px);height:min(72vh,640px);border-radius:18px;overflow:hidden;background:#141416;border:1px solid var(--line)}
+.feat-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.feat-frame:not(:has(iframe)):after{content:"영상을 불러오는 중";position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:13px}
+.feat-open{display:inline-block;margin-top:8px;font-size:13px;color:var(--gold2);border-bottom:1px solid rgba(201,169,106,.4)}
 /* ig */
 .igrow{display:flex;gap:10px;overflow-x:auto;padding:6px 20px;margin:0 -20px;scrollbar-width:none}
 .igrow::-webkit-scrollbar{display:none}

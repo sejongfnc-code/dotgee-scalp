@@ -17,12 +17,42 @@ var bar=$('#bar'),fab=$('.fab');function sc(){bar.classList.toggle('on',window.s
 /* reveal */
 if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px'});$$('.rv').forEach(function(n){io.observe(n)})}else $$('.rv').forEach(function(n){n.classList.add('in')});
 /* counts + strips */
+function featUrl(k){return (IG[k]||{}).feature||''}
+function featCode(k){return code(featUrl(k))}
+function mountFeat(el,k){
+  if(!el)return;
+  var u=featUrl(k),c=code(u);
+  if(!c){el.hidden=true;return}
+  el.hidden=false;el.innerHTML='';
+  var t=document.createElement('p');t.className='sec-t';t.style.marginTop='0';t.textContent='대표 영상 · 페이지에서 바로 보세요';
+  var box=document.createElement('div');box.className='feat-frame';box.setAttribute('data-src','https://www.instagram.com/p/'+c+'/embed/');box.setAttribute('aria-label',NAMES[k]+' 대표 영상');
+  var a=document.createElement('a');a.className='feat-open';a.href=u;a.target='_blank';a.rel='noopener';a.textContent='인스타그램에서 열기';
+  el.appendChild(t);el.appendChild(box);el.appendChild(a);
+}
+var featIO=null;
+function watchFeat(){
+  if(!('IntersectionObserver' in window)){$$('.feat-frame[data-src]').forEach(fillFeat);return}
+  if(featIO)featIO.disconnect();
+  featIO=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){fillFeat(e.target);featIO.unobserve(e.target)}})},{rootMargin:'240px 0px',threshold:0.01});
+  $$('.feat-frame[data-src]').forEach(function(n){if(!n.querySelector('iframe'))featIO.observe(n)});
+}
+function fillFeat(box){
+  if(!box||box.querySelector('iframe')||!box.dataset.src)return;
+  var f=document.createElement('iframe');
+  f.src=box.dataset.src;f.title='인스타그램 대표 영상';f.loading='lazy';f.setAttribute('allowfullscreen','');f.setAttribute('scrolling','no');f.setAttribute('allow','encrypted-media; picture-in-picture');
+  box.appendChild(f);
+}
 Object.keys(NAMES).forEach(function(k){var n=(G[k]||[]).length;$$('[data-cnt="'+k+'"]').forEach(function(e){e.textContent=n?n:''});
  var st=$('[data-strip="'+k+'"]');if(st){(G[k]||[]).slice(0,10).forEach(function(p,i){var b=document.createElement('button');b.type='button';b.setAttribute('aria-label',NAMES[k]+' 사진 '+(i+1)+' 크게 보기');var im=new Image();im.src=p.t;im.alt=p.a;im.loading='lazy';im.decoding='async';im.width=118;im.height=157;b.appendChild(im);b.addEventListener('click',function(){openSheet(k,i)});st.appendChild(b)})}
  var cfg=IG[k]||{},a=$('[data-ig-main="'+k+'"]');
  if(a){var ac=cfg.accounts||[];if(ac[0]){a.href=ac[0].url;a.textContent='인스타그램 @'+ac[0].handle;if(ac[1]){var a2=a.cloneNode(true);a2.href=ac[1].url;a2.textContent='@'+ac[1].handle;a2.removeAttribute('data-ig-main');a.parentNode.appendChild(a2)}}else{a.style.display='none'}}
+ mountFeat($('[data-feat="'+k+'"]'),k);
  igRow($('[data-igrow="'+k+'"]'),k)});
-function igRow(el,k){if(!el)return;var us=(IG[k]||{}).urls||[];if(!us.length){var p=document.createElement('div');p.className='igph';p.textContent='인스타그램 게시물 주소를 넣으면 여기에 표시돼요';el.appendChild(p);return}
+watchFeat();
+function igRow(el,k){if(!el)return;el.innerHTML='';
+ var skip=featCode(k),us=(IG[k]||{}).urls||[];
+ us=us.filter(function(u){return code(u)!==skip});
+ if(!us.length){var p=document.createElement('div');p.className='igph';p.textContent='인스타그램 게시물 주소를 넣으면 여기에 표시돼요';el.appendChild(p);return}
  us.forEach(function(u){var c=code(u);if(!c)return;var b=document.createElement('button');b.type='button';b.className='igt';b.setAttribute('aria-label','인스타그램 게시물 보기');var im=new Image();im.src='img/ig/'+c+'.webp';im.alt='인스타그램 게시물 표지 - 닷지스칼프';im.loading='lazy';im.decoding='async';im.onerror=function(){im.remove()};b.appendChild(im);b.addEventListener('click',function(){openEmbed(u)});el.appendChild(b)})}
 /* embed */
 var emb=$('#emb'),emF=$('#emF');
@@ -34,14 +64,19 @@ var sheet=$('#sheet'),shB=$('#shB'),tabs=$('#tabs'),cur='scalp';
 Object.keys(NAMES).forEach(function(k){var b=document.createElement('button');b.type='button';b.textContent=NAMES[k];b.dataset.k=k;b.addEventListener('click',function(){render(k)});tabs.appendChild(b)});
 function render(k,focus){cur=k;$('#shT').textContent=NAMES[k]+' 사진';$$('button',tabs).forEach(function(b){b.classList.toggle('on',b.dataset.k===k)});
  var on=$('.on',tabs);if(on&&on.scrollIntoView)on.scrollIntoView({inline:'center',block:'nearest'});
- shB.innerHTML='';shB.scrollTop=0;var ps=G[k]||[];
- var c=document.createElement('p');c.className='cnt';c.textContent=(k==='tattoo'?'작업 ':'사진 ')+ps.length+(k==='tattoo'?'개 · 누르면 인스타그램 게시물이 열려요':'장 · 누르면 크게 보여요');shB.appendChild(c);
- var g=document.createElement('div');g.className='grid';
- ps.forEach(function(p,i){var b=document.createElement('button');b.type='button';if(p.ig)b.className='pl';var im=new Image();im.alt=p.a;im.loading='lazy';im.decoding='async';im.width=300;im.height=400;im.onload=function(){im.classList.add('ld')};im.src=p.t;b.appendChild(im);
-  b.addEventListener('click',function(){if(p.ig){var u=((IG[k]||{}).urls||[]).filter(function(x){return code(x)===p.ig})[0]||('https://www.instagram.com/p/'+p.ig+'/');openEmbed(u)}else openLb(k,i)});g.appendChild(b)});
- shB.appendChild(g);
- var cfg=IG[k]||{};if(k!=='tattoo'&&(cfg.urls||[]).length){var t=document.createElement('p');t.className='sec-t';t.textContent='인스타그램 게시물·영상 (누르면 재생)';shB.appendChild(t);var r=document.createElement('div');r.className='igrow';igRow(r,k);shB.appendChild(r)}
+ shB.innerHTML='';shB.scrollTop=0;var ps=G[k]||[],cfg=IG[k]||{},fc=featCode(k);
+ var feat=document.createElement('div');feat.className='feat';mountFeat(feat,k);if(!feat.hidden)shB.appendChild(feat);
+ var r=document.createElement('div');r.className='igrow';igRow(r,k);if(r.children.length){var t=document.createElement('p');t.className='sec-t';t.textContent='인스타그램 게시물·영상 (누르면 재생)';shB.appendChild(t);shB.appendChild(r)}
+ var photos=ps.filter(function(p){return !p.ig || p.ig!==fc});
+ if(k!=='tattoo'&&photos.length){
+  var c=document.createElement('p');c.className='cnt';c.textContent='사진 '+photos.length+'장 · 누르면 크게 보여요';shB.appendChild(c);
+  var g=document.createElement('div');g.className='grid';
+  photos.forEach(function(p){var i=ps.indexOf(p);var b=document.createElement('button');b.type='button';if(p.ig)b.className='pl';var im=new Image();im.alt=p.a;im.loading='lazy';im.decoding='async';im.width=300;im.height=400;im.onload=function(){im.classList.add('ld')};im.src=p.t;b.appendChild(im);
+   b.addEventListener('click',function(){if(p.ig){var u=(cfg.urls||[]).filter(function(x){return code(x)===p.ig})[0]||('https://www.instagram.com/p/'+p.ig+'/');openEmbed(u)}else openLb(k,i)});g.appendChild(b)});
+  shB.appendChild(g);
+ }
  (cfg.accounts||[]).forEach(function(a){var l=document.createElement('a');l.className='btn ig';l.style.cssText='display:inline-block;margin:14px 8px 0 0';l.href=a.url;l.target='_blank';l.rel='noopener';l.textContent='인스타그램 @'+a.handle;shB.appendChild(l)});
+ watchFeat();
  if(typeof focus==='number'){var bt=$$('.grid button',shB)[focus];if(bt)bt.scrollIntoView({block:'center'})}}
 function openSheet(k,i){render(k,i);sheet.classList.add('open');document.body.style.overflow='hidden';try{history.pushState({s:1},'')}catch(e){}}
 function closeSheet(){sheet.classList.remove('open');document.body.style.overflow='';closeLb();closeEmbed()}
