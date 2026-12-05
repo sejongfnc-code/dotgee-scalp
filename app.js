@@ -9,9 +9,9 @@ var G=window.GALLERY||{},IG=window.IG||{};
 function code(u){var m=/instagram\.com\/(?:[\w.]+\/)?(?:p|reel|reels|tv)\/([\w-]+)/.exec(u||'');return m?m[1]:null}
 /* intro */
 var intro=$('#intro');
-function endIntro(){if(!intro)return;intro.classList.add('done');try{sessionStorage.setItem('dgi','1')}catch(e){}}
+function endIntro(){if(!intro)return;intro.classList.add('done');intro.style.pointerEvents='none';try{sessionStorage.setItem('dgi','1')}catch(e){}}
 try{if(sessionStorage.getItem('dgi')==='1'&&!/[?&]intro=1/.test(location.search))endIntro()}catch(e){}
-if(intro){intro.addEventListener('animationend',function(e){if(e.animationName==='introOut')endIntro()});setTimeout(endIntro,5200);$('#skip').addEventListener('click',endIntro)}
+if(intro){intro.addEventListener('animationend',function(e){if(e.animationName==='introOut')endIntro()});setTimeout(endIntro,5200);intro.addEventListener('click',endIntro)}
 /* bar */
 var bar=$('#bar');
 function layoutRail(){
@@ -37,28 +37,43 @@ if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es
 /* counts + strips */
 function featUrl(k){return (IG[k]||{}).feature||''}
 function featCode(k){return code(featUrl(k))}
+var LOCAL_VID={DeOAEVQpBwh:1,DeSReR1zmvs:1,'DSIBKFYj78_':1,DePpzt8zrQ0:1};
 function mountFeat(el,k){
   if(!el)return;
   var u=featUrl(k),c=code(u);
   if(!c){el.hidden=true;return}
   el.hidden=false;el.innerHTML='';
   var t=document.createElement('p');t.className='sec-t';t.style.marginTop='0';t.textContent='대표 영상 · 페이지에서 바로 보세요';
-  var box=document.createElement('div');box.className='feat-frame';box.setAttribute('data-src','https://www.instagram.com/p/'+c+'/embed/');box.setAttribute('aria-label',NAMES[k]+' 대표 영상');
-  var a=document.createElement('a');a.className='feat-open';a.href=u;a.target='_blank';a.rel='noopener';a.textContent='인스타그램에서 열기';
+  var box=document.createElement('div');box.className='feat-frame';box.setAttribute('aria-label',NAMES[k]+' 대표 영상');
+  if(LOCAL_VID[c]){
+    var v=document.createElement('video');
+    v.setAttribute('playsinline','');v.setAttribute('muted','');v.muted=true;v.loop=true;v.preload='none';
+    v.poster='vid/'+c+'.webp';v.dataset.src='vid/'+c+'.mp4';
+    box.appendChild(v);
+    box.addEventListener('click',function(){
+      if(!v.getAttribute('src')){v.src=v.dataset.src}
+      if(v.paused){v.play();box.classList.add('on')}else{v.pause();box.classList.remove('on')}
+    });
+  }else{
+    var img=new Image();img.src='img/ig/'+c+'.webp';img.alt=NAMES[k]+' 대표 영상 표지';img.loading='lazy';
+    box.appendChild(img);
+    box.addEventListener('click',function(){window.open(u,'_blank')});
+  }
+  var a=document.createElement('a');a.className='feat-open';a.href=u;a.target='_blank';a.rel='noopener';a.textContent='인스타그램에서 보기';
+  a.addEventListener('click',function(e){e.stopPropagation()});
   el.appendChild(t);el.appendChild(box);el.appendChild(a);
 }
 var featIO=null;
 function watchFeat(){
-  if(!('IntersectionObserver' in window)){$$('.feat-frame[data-src]').forEach(fillFeat);return}
+  if(!('IntersectionObserver' in window)){$$('.feat-frame video[data-src]').forEach(fillFeat);return}
   if(featIO)featIO.disconnect();
   featIO=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){fillFeat(e.target);featIO.unobserve(e.target)}})},{rootMargin:'240px 0px',threshold:0.01});
-  $$('.feat-frame[data-src]').forEach(function(n){if(!n.querySelector('iframe'))featIO.observe(n)});
+  $$('.feat-frame video[data-src]').forEach(function(v){featIO.observe(v.parentNode)});
 }
 function fillFeat(box){
-  if(!box||box.querySelector('iframe')||!box.dataset.src)return;
-  var f=document.createElement('iframe');
-  f.src=box.dataset.src;f.title='인스타그램 대표 영상';f.loading='lazy';f.setAttribute('allowfullscreen','');f.setAttribute('scrolling','no');f.setAttribute('allow','encrypted-media; picture-in-picture');
-  box.appendChild(f);
+  if(!box)return;
+  var v=box.querySelector('video[data-src]');
+  if(v&&!v.getAttribute('src')) v.src=v.dataset.src;
 }
 Object.keys(NAMES).forEach(function(k){var n=(G[k]||[]).length;$$('[data-cnt="'+k+'"]').forEach(function(e){e.textContent=n?n:''});
  var st=$('[data-strip="'+k+'"]');if(st){(G[k]||[]).slice(0,10).forEach(function(p,i){var b=document.createElement('button');b.type='button';b.setAttribute('aria-label',NAMES[k]+' 사진 '+(i+1)+' 크게 보기');var im=new Image();im.src=p.t;im.alt=p.a;im.loading='lazy';im.decoding='async';im.width=118;im.height=157;b.appendChild(im);b.addEventListener('click',function(){openSheet(k,i)});st.appendChild(b)})}
@@ -73,9 +88,9 @@ function igRow(el,k){if(!el)return;el.innerHTML='';
  if(!us.length){var p=document.createElement('div');p.className='igph';p.textContent='인스타그램 게시물 주소를 넣으면 여기에 표시돼요';el.appendChild(p);return}
  us.forEach(function(u){var c=code(u);if(!c)return;var b=document.createElement('button');b.type='button';b.className='igt';b.setAttribute('aria-label','인스타그램 게시물 보기');var im=new Image();im.src='img/ig/'+c+'.webp';im.alt='인스타그램 게시물 표지 - 닷지스칼프';im.loading='lazy';im.decoding='async';im.onerror=function(){im.remove()};b.appendChild(im);b.addEventListener('click',function(){openEmbed(u)});el.appendChild(b)})}
 /* embed */
-var emb=$('#emb'),emF=$('#emF');
-function openEmbed(u){var c=code(u);if(!c){window.open(u,'_blank');return}emF.src='https://www.instagram.com/p/'+c+'/embed/';$('#emL').href=u;emb.classList.add('open')}
-function closeEmbed(){emb.classList.remove('open');emF.src='about:blank'}
+var emb=$('#emb');
+function openEmbed(u){var c=code(u);if(!c){window.open(u,'_blank');return}var box=$('#emBox');if(!box){window.open(u,'_blank');return}box.innerHTML='';$('#emL').href=u;$('#emL').textContent='인스타그램에서 보기';if(LOCAL_VID[c]){var v=document.createElement('video');v.setAttribute('playsinline','');v.controls=true;v.preload='metadata';v.poster='vid/'+c+'.webp';v.src='vid/'+c+'.mp4';box.appendChild(v)}else{var img=new Image();img.src='img/ig/'+c+'.webp';img.alt='인스타그램 게시물 표지';var a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.appendChild(img);box.appendChild(a)}emb.classList.add('open')}
+function closeEmbed(){emb.classList.remove('open');var box=$('#emBox');if(box){box.querySelectorAll('video').forEach(function(v){try{v.pause();v.removeAttribute('src');v.load()}catch(e){}});box.innerHTML=''}}
 $('#emX').addEventListener('click',closeEmbed);emb.addEventListener('click',function(e){if(e.target===emb)closeEmbed()});
 /* sheet */
 var sheet=$('#sheet'),shB=$('#shB'),tabs=$('#tabs'),cur='scalp';
