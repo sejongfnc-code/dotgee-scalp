@@ -1,0 +1,63 @@
+(function(){
+'use strict';
+var SHOW_CHECKS=true; // 미리보기에서만 [원장님 확인] 표시. 공개용은 false
+var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
+var root=document.documentElement;root.classList.remove('nojs');
+if(SHOW_CHECKS)document.body.classList.add('show-checks');
+var NAMES={scalp:'두피문신',ext:'탈모붙임머리 · 증모술',hair:'붙임머리',tattoo:'타투'};
+var G=window.GALLERY||{},IG=window.IG||{};
+function code(u){var m=/instagram\.com\/(?:[\w.]+\/)?(?:p|reel|reels|tv)\/([\w-]+)/.exec(u||'');return m?m[1]:null}
+/* intro */
+var intro=$('#intro');
+function endIntro(){if(!intro)return;intro.classList.add('done');try{sessionStorage.setItem('dgi','1')}catch(e){}}
+try{if(sessionStorage.getItem('dgi')==='1'&&!/[?&]intro=1/.test(location.search))endIntro()}catch(e){}
+if(intro){intro.addEventListener('animationend',function(e){if(e.animationName==='introOut')endIntro()});setTimeout(endIntro,5200);$('#skip').addEventListener('click',endIntro)}
+/* bar */
+var bar=$('#bar'),fab=$('.fab');function sc(){bar.classList.toggle('on',window.scrollY>40);fab.classList.toggle('on',window.scrollY>innerHeight*0.7)}sc();addEventListener('scroll',sc,{passive:true});
+/* reveal */
+if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px'});$$('.rv').forEach(function(n){io.observe(n)})}else $$('.rv').forEach(function(n){n.classList.add('in')});
+/* counts + strips */
+Object.keys(NAMES).forEach(function(k){var n=(G[k]||[]).length;$$('[data-cnt="'+k+'"]').forEach(function(e){e.textContent=n?n:''});
+ var st=$('[data-strip="'+k+'"]');if(st){(G[k]||[]).slice(0,10).forEach(function(p,i){var b=document.createElement('button');b.type='button';b.setAttribute('aria-label',NAMES[k]+' 사진 '+(i+1)+' 크게 보기');var im=new Image();im.src=p.t;im.alt=p.a;im.loading='lazy';im.decoding='async';im.width=118;im.height=157;b.appendChild(im);b.addEventListener('click',function(){openSheet(k,i)});st.appendChild(b)})}
+ var cfg=IG[k]||{},a=$('[data-ig-main="'+k+'"]');
+ if(a){var ac=cfg.accounts||[];if(ac[0]){a.href=ac[0].url;a.textContent='인스타그램 @'+ac[0].handle;if(ac[1]){var a2=a.cloneNode(true);a2.href=ac[1].url;a2.textContent='@'+ac[1].handle;a2.removeAttribute('data-ig-main');a.parentNode.appendChild(a2)}}else{a.style.display='none'}}
+ igRow($('[data-igrow="'+k+'"]'),k)});
+function igRow(el,k){if(!el)return;var us=(IG[k]||{}).urls||[];if(!us.length){var p=document.createElement('div');p.className='igph';p.textContent='인스타그램 게시물 주소를 넣으면 여기에 표시돼요';el.appendChild(p);return}
+ us.forEach(function(u){var c=code(u);if(!c)return;var b=document.createElement('button');b.type='button';b.className='igt';b.setAttribute('aria-label','인스타그램 게시물 보기');var im=new Image();im.src='img/ig/'+c+'.webp';im.alt='인스타그램 게시물 표지 - 닷지스칼프';im.loading='lazy';im.decoding='async';im.onerror=function(){im.remove()};b.appendChild(im);b.addEventListener('click',function(){openEmbed(u)});el.appendChild(b)})}
+/* embed */
+var emb=$('#emb'),emF=$('#emF');
+function openEmbed(u){var c=code(u);if(!c){window.open(u,'_blank');return}emF.src='https://www.instagram.com/p/'+c+'/embed/';$('#emL').href=u;emb.classList.add('open')}
+function closeEmbed(){emb.classList.remove('open');emF.src='about:blank'}
+$('#emX').addEventListener('click',closeEmbed);emb.addEventListener('click',function(e){if(e.target===emb)closeEmbed()});
+/* sheet */
+var sheet=$('#sheet'),shB=$('#shB'),tabs=$('#tabs'),cur='scalp';
+Object.keys(NAMES).forEach(function(k){var b=document.createElement('button');b.type='button';b.textContent=NAMES[k];b.dataset.k=k;b.addEventListener('click',function(){render(k)});tabs.appendChild(b)});
+function render(k,focus){cur=k;$('#shT').textContent=NAMES[k]+' 사진';$$('button',tabs).forEach(function(b){b.classList.toggle('on',b.dataset.k===k)});
+ var on=$('.on',tabs);if(on&&on.scrollIntoView)on.scrollIntoView({inline:'center',block:'nearest'});
+ shB.innerHTML='';shB.scrollTop=0;var ps=G[k]||[];
+ var c=document.createElement('p');c.className='cnt';c.textContent=(k==='tattoo'?'작업 ':'사진 ')+ps.length+(k==='tattoo'?'개 · 누르면 인스타그램 게시물이 열려요':'장 · 누르면 크게 보여요');shB.appendChild(c);
+ var g=document.createElement('div');g.className='grid';
+ ps.forEach(function(p,i){var b=document.createElement('button');b.type='button';if(p.ig)b.className='pl';var im=new Image();im.alt=p.a;im.loading='lazy';im.decoding='async';im.width=300;im.height=400;im.onload=function(){im.classList.add('ld')};im.src=p.t;b.appendChild(im);
+  b.addEventListener('click',function(){if(p.ig){var u=((IG[k]||{}).urls||[]).filter(function(x){return code(x)===p.ig})[0]||('https://www.instagram.com/p/'+p.ig+'/');openEmbed(u)}else openLb(k,i)});g.appendChild(b)});
+ shB.appendChild(g);
+ var cfg=IG[k]||{};if(k!=='tattoo'&&(cfg.urls||[]).length){var t=document.createElement('p');t.className='sec-t';t.textContent='인스타그램 게시물·영상 (누르면 재생)';shB.appendChild(t);var r=document.createElement('div');r.className='igrow';igRow(r,k);shB.appendChild(r)}
+ (cfg.accounts||[]).forEach(function(a){var l=document.createElement('a');l.className='btn ig';l.style.cssText='display:inline-block;margin:14px 8px 0 0';l.href=a.url;l.target='_blank';l.rel='noopener';l.textContent='인스타그램 @'+a.handle;shB.appendChild(l)});
+ if(typeof focus==='number'){var bt=$$('.grid button',shB)[focus];if(bt)bt.scrollIntoView({block:'center'})}}
+function openSheet(k,i){render(k,i);sheet.classList.add('open');document.body.style.overflow='hidden';try{history.pushState({s:1},'')}catch(e){}}
+function closeSheet(){sheet.classList.remove('open');document.body.style.overflow='';closeLb();closeEmbed()}
+$('#shX').addEventListener('click',closeSheet);
+$$('[data-open]').forEach(function(b){b.addEventListener('click',function(){openSheet(b.dataset.open)})});
+addEventListener('popstate',function(){if(sheet.classList.contains('open')){sheet.classList.remove('open');document.body.style.overflow='';closeLb();closeEmbed()}});
+/* lightbox */
+var lb=$('#lb'),li=0,lk='scalp';
+function show(){var ps=G[lk]||[],p=ps[li];if(!p)return;var im=$('#lbI');im.style.opacity=.3;im.onload=function(){im.style.opacity=1};im.src=p.f;im.alt=p.a;$('#lbC').textContent=(li+1)+' / '+ps.length;$('#lbA').textContent=p.a;
+ var n=ps[li+1];if(n)(new Image()).src=n.f}
+function openLb(k,i){lk=k;li=i;lb.classList.add('open');show()}
+function closeLb(){lb.classList.remove('open')}
+function step(d){var n=(G[lk]||[]).length;li=(li+d+n)%n;show()}
+$('#lbX').addEventListener('click',closeLb);$('#lbP').addEventListener('click',function(){step(-1)});$('#lbN').addEventListener('click',function(){step(1)});
+lb.addEventListener('click',function(e){if(e.target===lb)closeLb()});
+var sx=0,sy=0;lb.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+lb.addEventListener('touchend',function(e){var dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))step(dx<0?1:-1)},{passive:true});
+addEventListener('keydown',function(e){if(lb.classList.contains('open')){if(e.key==='ArrowLeft')step(-1);else if(e.key==='ArrowRight')step(1);else if(e.key==='Escape')closeLb()}else if(emb.classList.contains('open')){if(e.key==='Escape')closeEmbed()}else if(sheet.classList.contains('open')&&e.key==='Escape')closeSheet()});
+})();
