@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var SHOW_CHECKS=true; // 미리보기에서만 [원장님 확인] 표시. 공개용은 false
+var SHOW_CHECKS=false; // 미리보기에서만 [원장님 확인] 표시. 공개용은 false
 var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
 var root=document.documentElement;root.classList.remove('nojs');
 if(SHOW_CHECKS)document.body.classList.add('show-checks');
