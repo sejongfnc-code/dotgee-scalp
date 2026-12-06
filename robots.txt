@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://sejongfnc-code.github.io/dotgee-scalp/sitemap.xml
+Sitemap: https://dotgeescalp.com/sitemap.xml
