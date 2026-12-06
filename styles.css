@@ -205,3 +205,6 @@ body.sheet-on .rail{visibility:hidden;pointer-events:none}
 
 .bar-links{display:flex;gap:5px;align-items:center}
 @media(max-width:380px){.bar a.tel,.bar a.sms,.bar a.kakao{font-size:11px;padding:5px 7px}}
+
+.navi{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.navi a{background:var(--gold);color:#1a1408;border-radius:99px;padding:9px 16px;font-weight:700;font-size:13.5px}
