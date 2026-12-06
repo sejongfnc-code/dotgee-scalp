@@ -360,8 +360,12 @@ body.sheet-on .rail-line{visibility:hidden;pointer-events:none}
 /* service pages + home detail links */
 .more{margin:14px 0 0}
 .more-link{display:inline-flex;align-items:center;min-height:38px;padding:0 16px;border:1px solid rgba(201,169,106,.5);border-radius:99px;color:var(--gold2);font-size:13px;font-weight:700;letter-spacing:.01em}
-.foot-svc{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin:14px 0 4px}
-.foot-svc a{color:var(--gold2);font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.foot-svc{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:520px;margin:16px auto 10px}
+.foot-svc a{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;box-sizing:border-box;min-height:52px;padding:10px 8px;border:1px solid var(--gold);border-radius:12px;color:var(--gold2);background:rgba(201,169,106,.06);font-size:13px;font-weight:700;line-height:1.35;word-break:keep-all}
+@media(max-width:380px){.foot-svc a{font-size:12px}}
+@media(min-width:760px){.foot-svc{grid-template-columns:repeat(4,1fr);max-width:760px;gap:10px}.foot-svc a{font-size:14px;min-height:56px}}
+.foot-home{text-align:center;margin:4px 0 8px}
+.foot-home a{color:var(--gold2);font-size:13px;font-weight:700;text-decoration:none;display:inline-flex;min-height:36px;align-items:center;padding:0 12px;border:1px solid rgba(201,169,106,.4);border-radius:99px}
 body.sub{padding-left:0}
 .pg-top{position:sticky;top:0;z-index:50;background:#0e0c0a;border-bottom:1px solid rgba(201,169,106,.38)}
 .pg-top .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(env(safe-area-inset-top) + 9px) 0 9px}
