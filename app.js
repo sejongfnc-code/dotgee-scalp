@@ -110,8 +110,11 @@ function openEmbed(u){var c=code(u);if(!c){window.open(u,'_blank');return}var bo
 function closeEmbed(){emb.classList.remove('open');var box=$('#emBox');if(box){box.querySelectorAll('video').forEach(function(v){try{v.pause();v.removeAttribute('src');v.load()}catch(e){}});box.innerHTML=''}}
 $('#emX').addEventListener('click',closeEmbed);emb.addEventListener('click',function(e){if(e.target===emb)closeEmbed()});
 /* sheet */
-var sheet=$('#sheet'),shB=$('#shB'),tabs=$('#tabs'),cur='scalp';
-Object.keys(NAMES).forEach(function(k){var b=document.createElement('button');b.type='button';b.textContent=NAMES[k];b.dataset.k=k;b.addEventListener('click',function(){render(k)});tabs.appendChild(b)});
+var sheet=$('#sheet'),shB=$('#shB'),tabs=$('#tabs'),cur='scalp',albumMode=false;
+Object.keys(NAMES).forEach(function(k){var b=document.createElement('button');b.type='button';b.textContent=NAMES[k];b.dataset.k=k;b.addEventListener('click',function(){
+  if(albumMode){var t=$('#album-'+k);if(t) t.scrollIntoView({block:'start'});$$('button',tabs).forEach(function(x){x.classList.toggle('on',x.dataset.k===k)});}
+  else render(k);
+});tabs.appendChild(b)});
 function render(k,focus){cur=k;$('#shT').textContent=NAMES[k]+' 사진';$$('button',tabs).forEach(function(b){b.classList.toggle('on',b.dataset.k===k)});
  var on=$('.on',tabs);if(on&&on.scrollIntoView)on.scrollIntoView({inline:'center',block:'nearest'});
  shB.innerHTML='';shB.scrollTop=0;var ps=G[k]||[],cfg=IG[k]||{},fc=featCode(k);
@@ -128,11 +131,59 @@ function render(k,focus){cur=k;$('#shT').textContent=NAMES[k]+' 사진';$$('butt
  (cfg.accounts||[]).forEach(function(a){var l=document.createElement('a');l.className='btn ig';l.style.cssText='display:inline-block;margin:14px 8px 0 0';l.href=a.url;l.target='_blank';l.rel='noopener';l.textContent='인스타그램 @'+a.handle;shB.appendChild(l)});
  watchFeat();
  if(typeof focus==='number'){var bt=$$('.grid button',shB)[focus];if(bt)bt.scrollIntoView({block:'center'})}}
-function openSheet(k,i){render(k,i);sheet.classList.add('open');document.body.classList.add('sheet-on');document.body.style.overflow='hidden';try{history.pushState({s:1},'')}catch(e){}}
-function closeSheet(){sheet.classList.remove('open');document.body.classList.remove('sheet-on');document.body.style.overflow='';closeLb();closeEmbed();layoutRail()}
+function openSheet(k,i){albumMode=false;render(k,i);sheet.classList.add('open');document.body.classList.add('sheet-on');document.body.style.overflow='hidden';try{history.pushState({s:1},'')}catch(e){}}
+function igCodes(k){var set={},fc=featCode(k);if(fc)set[fc]=1;((IG[k]||{}).urls||[]).forEach(function(u){var c=code(u);if(c)set[c]=1});return set}
+function renderAlbum(){
+  albumMode=true;cur='all';
+  $('#shT').textContent='사진영상만 몰아보기';
+  $$('button',tabs).forEach(function(b){b.classList.remove('on')});
+  var first=$('button',tabs);if(first)first.classList.add('on');
+  shB.innerHTML='';shB.scrollTop=0;
+  Object.keys(NAMES).forEach(function(k){
+    var sec=document.createElement('section');sec.className='album-sec';sec.id='album-'+k;
+    var h=document.createElement('h3');h.className='album-h';h.textContent=NAMES[k];sec.appendChild(h);
+    var cfg=IG[k]||{},fc=featCode(k),ps=G[k]||[];
+    var photos=ps.filter(function(p){return !p.ig || !igCodes(k)[p.ig]});
+    var igs=(cfg.urls||[]).filter(function(u){return code(u)&&code(u)!==fc});
+    var vcount=fc&&LOCAL_VID[fc]?1:0;
+    var cnt=document.createElement('p');cnt.className='album-cnt';
+    var bits=[];if(vcount)bits.push('영상 '+vcount);if(igs.length)bits.push('게시물 '+igs.length);if(photos.length)bits.push('사진 '+photos.length+'장');
+    cnt.textContent=bits.join(' · ');sec.appendChild(cnt);
+    if(vcount){
+      var wrap=document.createElement('div');wrap.className='album-vid';
+      var v=document.createElement('video');v.setAttribute('playsinline','');v.setAttribute('controls','');v.preload='metadata';
+      v.poster='vid/'+fc+'.webp';v.src='vid/'+fc+'.mp4';v.setAttribute('aria-label',NAMES[k]+' 영상');
+      wrap.appendChild(v);sec.appendChild(wrap);
+    }
+    if(igs.length || photos.length){
+      var g=document.createElement('div');g.className='grid';
+      igs.forEach(function(u){
+        var c=code(u);if(!c)return;
+        var b=document.createElement('button');b.type='button';b.className='pl';b.setAttribute('aria-label',NAMES[k]+' 영상·게시물 보기');
+        var im=new Image();im.alt=NAMES[k]+' 영상·게시물 표지';im.loading='lazy';im.decoding='async';im.width=300;im.height=400;
+        im.onload=function(){im.classList.add('ld')};im.src='img/ig/'+c+'.webp';im.onerror=function(){im.remove()};
+        b.appendChild(im);b.addEventListener('click',function(){openEmbed(u)});g.appendChild(b);
+      });
+      photos.forEach(function(p){
+        var i=ps.indexOf(p);
+        var b=document.createElement('button');b.type='button';b.setAttribute('aria-label',p.a|| (NAMES[k]+' 사진'));
+        var im=new Image();im.alt=p.a;im.loading='lazy';im.decoding='async';im.width=300;im.height=400;
+        im.onload=function(){im.classList.add('ld')};im.src=p.t;
+        b.appendChild(im);
+        b.addEventListener('click',function(){if(p.ig){var u=(cfg.urls||[]).filter(function(x){return code(x)===p.ig})[0]||('https://www.instagram.com/p/'+p.ig+'/');openEmbed(u)}else openLb(k,i)});
+        g.appendChild(b);
+      });
+      sec.appendChild(g);
+    }
+    shB.appendChild(sec);
+  });
+}
+function openAlbum(){renderAlbum();sheet.classList.add('open');document.body.classList.add('sheet-on');document.body.style.overflow='hidden';try{history.pushState({s:1},'')}catch(e){}}
+function closeSheet(){$$('video',sheet).forEach(function(v){try{v.pause()}catch(e){}});sheet.classList.remove('open');document.body.classList.remove('sheet-on');document.body.style.overflow='';albumMode=false;closeLb();closeEmbed();layoutRail()}
 $('#shX').addEventListener('click',closeSheet);
+var railAlbum=$('#railAlbum');if(railAlbum)railAlbum.addEventListener('click',openAlbum);
 $$('[data-open]').forEach(function(b){b.addEventListener('click',function(){openSheet(b.dataset.open)})});
-addEventListener('popstate',function(){if(sheet.classList.contains('open')){sheet.classList.remove('open');document.body.classList.remove('sheet-on');document.body.style.overflow='';closeLb();closeEmbed();layoutRail()}});
+addEventListener('popstate',function(){if(sheet.classList.contains('open'))closeSheet()});
 /* lightbox */
 var lb=$('#lb'),li=0,lk='scalp';
 function show(){var ps=G[lk]||[],p=ps[li];if(!p)return;var im=$('#lbI');im.style.opacity=.3;im.onload=function(){im.style.opacity=1};im.src=p.f;im.alt=p.a;$('#lbC').textContent=(li+1)+' / '+ps.length;$('#lbA').textContent=p.a;
