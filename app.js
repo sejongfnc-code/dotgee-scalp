@@ -12,10 +12,20 @@ var intro=$('#intro');
 function endIntro(){if(!intro)return;intro.classList.add('done');intro.style.pointerEvents='none';try{sessionStorage.setItem('dgi','1')}catch(e){}}
 try{if(sessionStorage.getItem('dgi')==='1'&&!/[?&]intro=1/.test(location.search))endIntro()}catch(e){}
 if(intro){intro.addEventListener('animationend',function(e){if(e.animationName==='introOut')endIntro()});setTimeout(endIntro,5200);intro.addEventListener('click',endIntro)}
-/* bar */
+/* bar + start block */
 var bar=$('#bar');
+var start=$('#start');
+function setHeaderH(){
+  if(bar && bar.classList.contains('on')){
+    root.style.setProperty('--header-h', Math.ceil(bar.offsetHeight)+'px');
+  } else if(start){
+    root.style.setProperty('--header-h', Math.max(0, Math.ceil(start.getBoundingClientRect().bottom))+'px');
+  } else if(bar){
+    root.style.setProperty('--header-h', Math.ceil(bar.offsetHeight)+'px');
+  }
+}
 function layoutRail(){
-  if(bar) document.documentElement.style.setProperty('--header-h', Math.ceil(bar.getBoundingClientRect().height)+'px');
+  setHeaderH();
   syncRail();
 }
 function syncRail(){
@@ -26,7 +36,14 @@ function syncRail(){
   var range=Math.max(0,track.clientHeight-thumb.offsetHeight);
   thumb.style.transform='translate(-50%,'+ (ratio*range) +'px)';
 }
-function sc(){if(bar) bar.classList.toggle('on',window.scrollY>40);syncRail()}
+function sc(){
+  if(bar){
+    var show=start ? start.getBoundingClientRect().bottom<=4 : window.scrollY>40;
+    bar.classList.toggle('on', show);
+  }
+  setHeaderH();
+  syncRail();
+}
 layoutRail();
 addEventListener('scroll',function(){requestAnimationFrame(sc)},{passive:true});
 addEventListener('resize',layoutRail);
