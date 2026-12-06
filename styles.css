@@ -35,8 +35,8 @@ body.show-checks .chk{display:inline-block}
 .logo{font-family:var(--serif);font-size:19px;font-weight:700;letter-spacing:.04em;white-space:nowrap;flex-shrink:0}
 .logo i{font-style:normal;color:var(--gold)}
 .bar-links{display:flex;gap:6px;align-items:center;flex-shrink:0}
-.bar a.tel,.bar a.kakao{font-size:12.5px;padding:6px 10px;border:1px solid rgba(201,169,106,.5);border-radius:99px;color:var(--gold2);white-space:nowrap}
-.bar a.tel,.bar a.kakao{background:var(--gold);border-color:var(--gold);color:#1a1408;font-weight:700}
+.bar a.tel,.bar a.sms,.bar a.kakao{font-size:12px;padding:6px 9px;border:1px solid rgba(201,169,106,.5);border-radius:99px;color:var(--gold2);white-space:nowrap}
+.bar a.tel,.bar a.sms,.bar a.kakao{background:var(--gold);border-color:var(--gold);color:#1a1408;font-weight:700}
 /* hero */
 .hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;padding:100px 0 48px;overflow:hidden;background:var(--ink)}
 .hero-bg{position:absolute;inset:0;z-index:0;pointer-events:none}
@@ -202,3 +202,6 @@ body.sheet-on .rail{visibility:hidden;pointer-events:none}
 @media(min-width:760px){body{padding-left:40px}.contact-row{flex-direction:row;flex-wrap:wrap}.rail{width:30px;left:6px}}
 
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}.rv{opacity:1;transform:none}#intro{display:none}h1 em{animation:none;background:none;color:var(--gold2)}}
+
+.bar-links{display:flex;gap:5px;align-items:center}
+@media(max-width:380px){.bar a.tel,.bar a.sms,.bar a.kakao{font-size:11px;padding:5px 7px}}
