@@ -344,3 +344,10 @@ footer b{font-size:17px;margin-bottom:10px}
 .album-vid{width:100%;margin:0 0 12px;border-radius:12px;overflow:hidden;background:#111;border:1px solid var(--hair2)}
 .album-vid video{width:100%;max-height:240px;object-fit:contain;display:block;background:#000;vertical-align:middle}
 .album-sec .grid{margin-top:2px}
+
+/* fixed rail + no track */
+.rail{position:fixed;left:3px;top:var(--rail-top,340px);bottom:auto;height:auto;width:34px;z-index:40;display:flex;justify-content:center;pointer-events:none;will-change:transform;transform:translateY(0)}
+.rail-track{position:static;width:auto;height:auto;background:none;border-radius:0}
+.rail-thumb{position:static;left:auto;top:auto;transform:none;pointer-events:auto;will-change:auto}
+@media(min-width:760px){.rail{width:36px;left:5px}}
+@media(prefers-reduced-motion:reduce){.rail{transform:none!important;will-change:auto}}

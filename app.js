@@ -24,17 +24,35 @@ function setHeaderH(){
     root.style.setProperty('--header-h', Math.ceil(bar.offsetHeight)+'px');
   }
 }
+function lockRailTop(){
+  if(!start) return;
+  root.style.setProperty('--rail-top', Math.round(start.offsetHeight + 24)+'px');
+}
+var railEl=$('#rail');
+var reduceMotion=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+var railShift=0,railLastY=window.scrollY,railLastT=0,railStopTimer=0,railAnim=null,scrollQueued=false;
+function setRailShift(y){
+  railShift=y;
+  if(!railEl||reduceMotion) return;
+  railEl.style.transform=y?'translateY('+y.toFixed(2)+'px)':'translateY(0)';
+}
+function settleRail(){
+  if(!railEl||reduceMotion){setRailShift(0);return}
+  if(Math.abs(railShift)<0.4){setRailShift(0);return}
+  if(railAnim){try{railAnim.cancel()}catch(e){}railAnim=null}
+  var from=railShift;
+  if(railEl.animate){
+    railAnim=railEl.animate([
+      {transform:'translateY('+from.toFixed(2)+'px)',offset:0},
+      {transform:'translateY(-7px)',offset:.48},
+      {transform:'translateY(0px)',offset:1}
+    ],{duration:620,easing:'cubic-bezier(0.22, 0.82, 0.28, 1)',fill:'forwards'});
+    railAnim.onfinish=function(){setRailShift(0);railAnim=null};
+  }else setRailShift(0);
+}
 function layoutRail(){
   setHeaderH();
-  syncRail();
-}
-function syncRail(){
-  var track=$('#railTrack'), thumb=$('#railThumb');
-  if(!track||!thumb) return;
-  var max=document.documentElement.scrollHeight-innerHeight;
-  var ratio=max>0?Math.min(1,Math.max(0,scrollY/max)):0;
-  var range=Math.max(0,track.clientHeight-thumb.offsetHeight);
-  thumb.style.transform='translate(-50%,'+ (ratio*range) +'px)';
+  lockRailTop();
 }
 function sc(){
   if(bar){
@@ -42,10 +60,24 @@ function sc(){
     bar.classList.toggle('on', show);
   }
   setHeaderH();
-  syncRail();
+  if(!railEl||reduceMotion) return;
+  var now=performance.now(), y=window.scrollY;
+  var dt=railLastT?Math.max(8,now-railLastT):16;
+  var vel=Math.abs(y-railLastY)/dt;
+  railLastY=y;railLastT=now;
+  var target=Math.min(18,vel*90);
+  railShift+=(target-railShift)*0.4;
+  if(railAnim){try{railAnim.cancel()}catch(e){}railAnim=null}
+  setRailShift(railShift);
+  if(railStopTimer) clearTimeout(railStopTimer);
+  railStopTimer=setTimeout(function(){railStopTimer=0;settleRail()},120);
 }
 layoutRail();
-addEventListener('scroll',function(){requestAnimationFrame(sc)},{passive:true});
+addEventListener('scroll',function(){
+  if(scrollQueued) return;
+  scrollQueued=true;
+  requestAnimationFrame(function(){scrollQueued=false;sc()});
+},{passive:true});
 addEventListener('resize',layoutRail);
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(layoutRail);
 
