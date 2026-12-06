@@ -208,3 +208,99 @@ body.sheet-on .rail{visibility:hidden;pointer-events:none}
 
 .navi{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .navi a{background:var(--gold);color:#1a1408;border-radius:99px;padding:9px 16px;font-weight:700;font-size:13.5px}
+
+/* ===== polish v11: restrained premium pass ===== */
+:root{--hair:rgba(201,169,106,.16);--hair2:rgba(255,255,255,.07)}
+body{line-height:1.75}
+.wrap{width:min(100% - 44px,1080px)}
+section{padding:104px 0}
+.svc{border-top:0}
+.svc:before,#why:before,#place:before{content:"";position:absolute;top:0;left:22px;right:22px;height:1px;background:linear-gradient(90deg,transparent,var(--hair) 20%,var(--hair) 80%,transparent)}
+#why:before{display:none}
+.eyebrow{font-size:11px;letter-spacing:.26em;color:var(--gold);opacity:.9;display:flex;align-items:center;gap:12px}
+.eyebrow:before{content:"";width:22px;height:1px;background:var(--gold);opacity:.7}
+h2{font-size:clamp(24px,6.2vw,34px);line-height:1.32;letter-spacing:-.03em;margin:14px 0 14px}
+h1{letter-spacing:-.035em}
+.sub{color:#b3ada1;font-size:15px;line-height:1.8}
+.rv{transform:translateY(16px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+/* header pills */
+.bar a.tel,.bar a.sms,.bar a.kakao{font-size:12px;padding:7px 11px;line-height:1.2;letter-spacing:.01em}
+.bar.on{border-bottom-color:var(--hair2)}
+/* hero */
+.hero-years{font-size:clamp(46px,13vw,76px)}
+.hero-rule{width:56px;height:1px;margin:8px 0 4px}
+.hero-svc{font-size:clamp(12px,3.2vw,14px);letter-spacing:.16em}
+h1{font-size:clamp(28px,7.6vw,54px);line-height:1.3;margin:26px 0 18px}
+h1 em{animation:none;background:none;color:var(--gold2)}
+.lead{color:#c3bdb1;font-size:clamp(14.5px,3.9vw,17px);line-height:1.85;max-width:440px}
+.hero-cta{gap:10px;margin:28px 0 6px}
+.btn,.hero-cta .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;font-size:14px;letter-spacing:.01em;line-height:1}
+.btn.fill,.btn.kakao{box-shadow:none}
+@media(hover:hover){.btn{transition:transform .25s,background .25s,border-color .25s}.btn:hover{transform:translateY(-2px)}.btn.fill:hover,.btn.kakao:hover,.navi a:hover,.bar a:hover{background:var(--gold2)}}
+.btns{gap:10px;margin:22px 0}
+.menu-cap{margin:40px 0 12px;font-size:12px;letter-spacing:.1em;color:#8f8a80}
+.menu{gap:14px}
+.menu button{border-radius:14px;border:1px solid var(--hair);transition:transform .35s,border-color .35s}
+.menu-pics{gap:1px}
+.menu button:after{height:56%}
+.menu-name{bottom:30px;font-size:16px;letter-spacing:-.01em}
+.menu button small{bottom:11px;color:rgba(244,239,230,.7);font-size:11.5px}
+@media(hover:hover){.menu button:hover{border-color:rgba(201,169,106,.5)}}
+.stats{grid-template-columns:repeat(2,1fr);gap:0;margin:34px 0 0;border-top:1px solid var(--hair2)}
+.stat{padding:18px 4px 16px;border:0;border-radius:0;background:none;border-bottom:1px solid var(--hair2)}
+.stat:nth-child(odd){padding-right:14px}
+.stat:nth-child(even){padding-left:16px;border-left:1px solid var(--hair2)}
+.stat b{font-size:22px;letter-spacing:-.02em}
+.stat span{display:block;margin-top:2px;font-size:12px;line-height:1.5;color:#8f8a80}
+/* why */
+.str{gap:0;margin-top:34px;border-top:1px solid var(--hair2)}
+.card{display:grid;grid-template-columns:36px 1fr;column-gap:14px;padding:22px 2px;border:0;border-bottom:1px solid var(--hair2);border-radius:0;background:none}
+.card .ic{grid-row:1/3;width:36px;height:36px;border-radius:50%;background:none;border:1px solid var(--hair);margin:2px 0 0}
+.card .ic svg{width:17px;height:17px}
+.card h3{font-size:16px;margin:0 0 4px;letter-spacing:-.01em}
+.card p{font-size:13.5px;line-height:1.7;color:#9a958b}
+/* free */
+.free{background:linear-gradient(160deg,#17130b,#0f0d09);border:1px solid var(--hair);border-radius:20px;padding:36px 24px}
+.free:after{display:none}
+.free h2{margin:12px 0}
+.steps{gap:14px;margin:26px 0}
+.steps li{font-size:14.5px;color:#d6d0c4}
+.steps li:before{width:24px;height:24px;font-size:12px;background:none;border:1px solid var(--gold);color:var(--gold2)}
+.quote{font-size:15.5px;padding:2px 0 2px 16px;border-left:1px solid var(--gold);background:none;border-radius:0;line-height:1.85;font-weight:400;color:var(--ivory)}
+/* service */
+.svc .no{color:rgba(201,169,106,.09);font-size:clamp(40px,11vw,56px);top:-6px}
+.svc h2{padding-right:3rem}
+.keys{gap:0;margin:28px 0 8px;border-top:1px solid var(--hair2);border-bottom:1px solid var(--hair2);flex-wrap:nowrap}
+.key{flex:1;padding:16px 10px 14px;border:0;border-radius:0;background:none;font-size:11.5px;line-height:1.5;color:#8f8a80}
+.key+.key{border-left:1px solid var(--hair2)}
+.key:first-child{padding-left:0}
+.key b{font-size:16px;letter-spacing:-.02em;margin-bottom:3px}
+.cols{margin-top:30px}
+.sec-t{font-size:12px;letter-spacing:.08em;color:#8f8a80;margin:32px 0 10px}
+.feat{margin:0 0 4px}
+.feat-frame{border-radius:14px;border:1px solid var(--hair)}
+.igrow{gap:8px}
+.igt,.igph{border-radius:10px}
+.strip{gap:8px}
+.strip button{width:112px;border-radius:10px}
+details{border-top:1px solid var(--hair2)}
+details:last-of-type{border-bottom:1px solid var(--hair2)}
+summary{padding:18px 28px 18px 0;font-size:15px;letter-spacing:-.01em}
+summary:after{font-weight:300;top:13px}
+details .in{font-size:14px;color:#c3bdb1}
+table{font-size:13.5px}
+td,th{padding:11px 4px;border-bottom:1px solid var(--hair2)}
+.in .btns{margin:18px 0 4px}
+/* place */
+.info{gap:0;margin-top:30px;border-top:1px solid var(--hair2)}
+.info div{padding:18px 2px;border:0;border-bottom:1px solid var(--hair2);border-radius:0;background:none}
+.info b{width:56px;font-size:12px;letter-spacing:.04em;padding-top:3px}
+.info span{font-size:14.5px;line-height:1.75;color:#d6d0c4}
+/* footer */
+footer{padding:56px 0 64px;line-height:1.8;border-top:1px solid var(--hair2)}
+footer b{font-size:17px;margin-bottom:10px}
+.navi{justify-content:center;gap:8px;margin:20px 0 14px}
+.navi a{display:inline-flex;align-items:center;min-height:40px;padding:0 18px;font-size:13px;transition:background .25s}
+/* gallery */
+.grid{gap:3px}.grid button{border-radius:4px}
+.tabs button{border-color:var(--hair2)}
