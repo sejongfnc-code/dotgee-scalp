@@ -43,10 +43,9 @@ function settleRail(){
   var from=railShift;
   if(railEl.animate){
     railAnim=railEl.animate([
-      {transform:'translateY('+from.toFixed(2)+'px)',offset:0},
-      {transform:'translateY(-7px)',offset:.48},
-      {transform:'translateY(0px)',offset:1}
-    ],{duration:620,easing:'cubic-bezier(0.22, 0.82, 0.28, 1)',fill:'forwards'});
+      {transform:'translateY('+from.toFixed(2)+'px)'},
+      {transform:'translateY(0px)'}
+    ],{duration:560,easing:'cubic-bezier(0.22, 0.9, 0.36, 1)',fill:'forwards'});
     railAnim.onfinish=function(){setRailShift(0);railAnim=null};
   }else setRailShift(0);
 }
@@ -66,7 +65,7 @@ function sc(){
   var vel=Math.abs(y-railLastY)/dt;
   railLastY=y;railLastT=now;
   var target=Math.min(18,vel*90);
-  railShift+=(target-railShift)*0.4;
+  railShift=Math.max(0,railShift+(target-railShift)*0.4);
   if(railAnim){try{railAnim.cancel()}catch(e){}railAnim=null}
   setRailShift(railShift);
   if(railStopTimer) clearTimeout(railStopTimer);
@@ -177,6 +176,7 @@ function renderAlbum(){
     var cfg=IG[k]||{},fc=featCode(k),ps=G[k]||[];
     var photos=ps.filter(function(p){return !p.ig || !igCodes(k)[p.ig]});
     var igs=(cfg.urls||[]).filter(function(u){return code(u)&&code(u)!==fc});
+    if(k==='ext') igs=igs.slice(6);
     var vcount=fc&&LOCAL_VID[fc]?1:0;
     var cnt=document.createElement('p');cnt.className='album-cnt';
     var bits=[];if(vcount)bits.push('영상 '+vcount);if(igs.length)bits.push('게시물 '+igs.length);if(photos.length)bits.push('사진 '+photos.length+'장');
