@@ -351,3 +351,8 @@ footer b{font-size:17px;margin-bottom:10px}
 .rail-thumb{position:static;left:auto;top:auto;transform:none;pointer-events:auto;will-change:auto}
 @media(min-width:760px){.rail{width:36px;left:5px}}
 @media(prefers-reduced-motion:reduce){.rail{transform:none!important;will-change:auto}}
+
+/* soft white rail line */
+.rail-line{position:fixed;left:19px;top:0;bottom:0;width:2px;background:rgba(255,255,255,.4);border-radius:99px;z-index:39;pointer-events:none}
+body.sheet-on .rail-line{visibility:hidden;pointer-events:none}
+@media(min-width:760px){.rail-line{left:22px}}

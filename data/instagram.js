@@ -55,7 +55,21 @@ window.IG={
    "https://www.instagram.com/reel/DeKjChKT0SO/",
    "https://www.instagram.com/reel/DeJofo0T2_t/",
    "https://www.instagram.com/reel/DeDZRcFzWzD/",
-   "https://www.instagram.com/reel/Dd2kDzXzpju/"
+   "https://www.instagram.com/reel/Dd2kDzXzpju/",
+   "https://www.instagram.com/reel/Dd00hjSz0pu/",
+   "https://www.instagram.com/reel/DdtT9ZjTILp/",
+   "https://www.instagram.com/reel/DdrjmSZT_Qq/",
+   "https://www.instagram.com/reel/DdmD935zgI_/",
+   "https://www.instagram.com/p/DdhsM7mTkun/",
+   "https://www.instagram.com/reel/DdgMf2QzyWi/",
+   "https://www.instagram.com/reel/DdfZoFtzf59/",
+   "https://www.instagram.com/reel/Ddb3xRXTA0v/",
+   "https://www.instagram.com/p/DdUjE1gTlvX/",
+   "https://www.instagram.com/reel/DdSNH8sz1oZ/",
+   "https://www.instagram.com/reel/DdPFdhpzpLB/",
+   "https://www.instagram.com/p/DdMZsJjTNjy/",
+   "https://www.instagram.com/reel/DdKCB_Szkj1/",
+   "https://www.instagram.com/reel/DdCHSBsTcIa/"
   ]
  }
 };
