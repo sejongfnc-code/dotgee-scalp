@@ -316,15 +316,15 @@ footer b{font-size:17px;margin-bottom:10px}
 .start-links a{flex:1;background:var(--gold);color:#1a1408;border:0;font-weight:700;font-size:13px;border-radius:99px;padding:0 6px;min-height:42px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;line-height:1}
 @media(hover:hover){.start-links a:hover{background:var(--gold2)}}
 /* couple photo behind start block: head-to-knee crop, same ratio all widths */
-.start-photo{position:absolute;inset:0;top:56px;z-index:0;pointer-events:none;background:#0b0b0d;overflow:hidden}
+.start-photo{position:absolute;inset:0;z-index:0;pointer-events:none;background:#b1b0ab;overflow:hidden}
 .start-photo picture{position:absolute;inset:0;display:block;overflow:hidden;transform:scale(1.045);transform-origin:center top}
-.start-photo img{position:absolute;left:50%;top:0;width:auto;height:calc(100% * 1754 / 1360);max-width:none;min-width:100%;transform:translateX(-50%);object-fit:cover;object-position:center top;display:block}
+.start-photo img{position:absolute;left:50%;top:calc(56px / 1.045 - 100% * 220 / 1360);width:auto;height:calc(100% * 1974 / 1360);max-width:none;min-width:100%;transform:translateX(-50%);object-fit:cover;object-position:center top;display:block}
 .start-photo:before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:
-  radial-gradient(ellipse 80% 55% at 50% 0%,rgba(201,169,106,.15) 0%,rgba(201,169,106,.06) 34%,transparent 68%),
-  radial-gradient(ellipse 100% 85% at 50% 40%,transparent 55%,rgba(201,169,106,.05) 100%)}
+  radial-gradient(ellipse 80% 55% at 50% 0%,rgba(201,169,106,.12) 0%,rgba(201,169,106,.05) 34%,transparent 68%),
+  radial-gradient(ellipse 100% 85% at 50% 40%,transparent 55%,rgba(201,169,106,.04) 100%)}
 .start-photo:after{content:"";position:absolute;inset:0;z-index:1;background:
-  linear-gradient(180deg,rgba(11,11,13,.22) 0%,rgba(11,11,13,.06) 18%,rgba(11,11,13,.14) 48%,rgba(11,11,13,.62) 72%,rgba(11,11,13,.9) 100%),
-  linear-gradient(90deg,rgba(11,11,13,.48) 0%,rgba(11,11,13,.12) 18%,transparent 34%,transparent 66%,rgba(11,11,13,.12) 82%,rgba(11,11,13,.48) 100%)}
+  linear-gradient(180deg,rgba(11,11,13,0) 0%,rgba(11,11,13,.02) 12%,rgba(11,11,13,.06) 24%,rgba(11,11,13,.14) 48%,rgba(11,11,13,.62) 72%,rgba(11,11,13,.9) 100%),
+  radial-gradient(ellipse 80% 75% at 50% 52%,transparent 46%,rgba(11,11,13,.28) 100%)}
 .start-brand,.start-links{position:relative;z-index:1}
 
 @media(min-width:760px){.start{width:calc(100% + 40px);margin-left:-40px;padding-left:60px}}
