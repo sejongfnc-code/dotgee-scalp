@@ -317,9 +317,12 @@ footer b{font-size:17px;margin-bottom:10px}
 @media(hover:hover){.start-links a:hover{background:var(--gold2)}}
 /* couple photo behind start block: head-to-knee crop, same ratio all widths */
 .start-photo{position:absolute;inset:0;top:1.5%;z-index:0;pointer-events:none;background:#0b0b0d;overflow:hidden}
-.start-photo picture{position:absolute;inset:0;display:block;overflow:hidden}
+.start-photo picture{position:absolute;inset:0;display:block;overflow:hidden;transform:scale(1.045);transform-origin:center top}
 .start-photo img{position:absolute;left:50%;top:0;width:auto;height:calc(100% * 1754 / 1360);max-width:none;min-width:100%;transform:translateX(-50%);object-fit:cover;object-position:center top;display:block}
-.start-photo:after{content:"";position:absolute;inset:0;background:
+.start-photo:before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:
+  radial-gradient(ellipse 80% 55% at 50% 0%,rgba(201,169,106,.15) 0%,rgba(201,169,106,.06) 34%,transparent 68%),
+  radial-gradient(ellipse 100% 85% at 50% 40%,transparent 55%,rgba(201,169,106,.05) 100%)}
+.start-photo:after{content:"";position:absolute;inset:0;z-index:1;background:
   linear-gradient(180deg,rgba(11,11,13,.22) 0%,rgba(11,11,13,.06) 18%,rgba(11,11,13,.14) 48%,rgba(11,11,13,.62) 72%,rgba(11,11,13,.9) 100%),
   linear-gradient(90deg,rgba(11,11,13,.48) 0%,rgba(11,11,13,.12) 18%,transparent 34%,transparent 66%,rgba(11,11,13,.12) 82%,rgba(11,11,13,.48) 100%)}
 .start-brand,.start-links{position:relative;z-index:1}
